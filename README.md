@@ -87,6 +87,36 @@ If a user types crisis-related keywords, the chatbot immediately shows:
 
 ---
 
+---
+
+## 🔮 My Future Research Plans
+
+
+### 1. 🧠 Fine-tuning LLMs on Indigenous Language Patterns
+Train a small language model specifically on Indigenous English, community stories, and AIMhi-approved content — reducing cultural bias in AI responses and improving relevance for Aboriginal and Torres Strait Islander users.
+
+**Why it matters:** Current LLMs are trained on Western-dominant data. Fine-tuning on Indigenous corpora will make conversational AI genuinely culturally safe.
+
+### 2. 📊 Conversational Visualisation Dashboard
+Build an NLP-powered dashboard where health workers can visualise anonymised, aggregated trends from chatbot sessions — e.g. most common worries, goal completion rates, crisis frequency.
+
+**Connection to Dr. Rafiqul Islam's research:** This directly aligns with his work on *Natural Language to Visualization* and *Explainable Conversational Visualizations* at CDU.
+
+### 3. 🌏 Multilingual & Multimodal Support
+Extend the chatbot to support Indigenous languages (e.g. Kriol, Yolŋu Matha) using speech-to-text and text-to-speech — making it accessible to users with low literacy.
+
+### 4. 🔍 RAG Optimisation for Low-Resource Cultural Domains
+Improve the Retrieval Augmented Generation (RAG) pipeline for low-resource cultural knowledge bases — evaluating embedding models for cultural relevance, not just semantic similarity.
+
+### 5. 🏥 Clinical Integration & Evaluation
+Pilot the chatbot with Aboriginal Medical Services — measuring real-world wellbeing outcomes, help-seeking behaviour, and cultural resonance through longitudinal study.
+
+---
+
+> *"This project showed me that AI can be both technically rigorous and deeply human. My goal is to continue building AI systems that serve communities that mainstream technology has overlooked."*
+
+
+
 ## 📚 References
 
 - Nagel, T., & Dingwall, K. M. (2014). AIMhi Stay Strong planning. Menzies School of Health Research.
@@ -94,5 +124,8 @@ If a user types crisis-related keywords, the chatbot immediately shows:
 - Zhao, S., et al. (2024). Retrieval Augmented Generation and beyond. arXiv:2409.14924.
 
 ---
+
+> — Hasibul Hasan Shanto, CDU Master of IT
+>
 
 *Charles Darwin University — Faculty of Science and Technology — 2025*

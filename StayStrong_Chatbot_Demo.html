@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stay Strong Chatbot — AIMhi</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #0f172a;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 820px;
+    display: flex;
+    flex-direction: column;
+    height: 96vh;
+    background: #ffffff;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+  }
+
+  /* ── Header ── */
+  .header {
+    background: linear-gradient(135deg, #1a3a5c 0%, #2563a8 100%);
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+  .header-icon {
+    width: 48px; height: 48px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .header-text h1 {
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .header-text p {
+    color: #93c5fd;
+    font-size: 12px;
+    margin-top: 2px;
+  }
+  .header-badge {
+    margin-left: auto;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #fff;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    flex-shrink: 0;
+  }
+
+  /* ── Step Progress ── */
+  .steps-bar {
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 12px 24px;
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+    overflow-x: auto;
+  }
+  .step-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.3s;
+  }
+  .step-pill.done     { background: #dcfce7; color: #16a34a; border-color: #16a34a; }
+  .step-pill.active   { background: #dbeafe; color: #2563a8; border-color: #2563a8; }
+  .step-pill.inactive { background: #f1f5f9; color: #94a3b8; border-color: #e2e8f0; }
+  .step-num {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700;
+  }
+  .done   .step-num { background: #16a34a; color: #fff; }
+  .active .step-num { background: #2563a8; color: #fff; }
+  .inactive .step-num { background: #cbd5e1; color: #fff; }
+
+  /* ── Chat Area ── */
+  .chat-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background: #f8fafc;
+  }
+
+  /* ── Messages ── */
+  .msg { display: flex; gap: 10px; max-width: 82%; }
+  .msg.bot  { align-self: flex-start; }
+  .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+
+  .avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .bot  .avatar { background: linear-gradient(135deg,#1a3a5c,#2563a8); }
+  .user .avatar { background: linear-gradient(135deg,#16a34a,#15803d); }
+
+  .bubble {
+    padding: 12px 16px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.55;
+    max-width: 100%;
+  }
+  .bot  .bubble {
+    background: #fff;
+    color: #1e293b;
+    border-top-left-radius: 4px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    border: 1px solid #e2e8f0;
+  }
+  .user .bubble {
+    background: linear-gradient(135deg,#2563a8,#1d4ed8);
+    color: #fff;
+    border-top-right-radius: 4px;
+  }
+
+  /* Crisis bubble */
+  .bubble.crisis {
+    background: #fef2f2;
+    border: 2px solid #dc2626;
+    color: #1e293b;
+  }
+  .crisis-title {
+    font-weight: 700;
+    color: #dc2626;
+    font-size: 15px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .helpline {
+    background: #fff;
+    border: 1px solid #fca5a5;
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin: 6px 0;
+    font-size: 13px;
+  }
+  .helpline strong { color: #dc2626; display: block; }
+
+  /* Quick reply chips */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 4px 0 0 44px;
+  }
+  .chip {
+    background: #fff;
+    border: 2px solid #2563a8;
+    color: #2563a8;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .chip:hover { background: #2563a8; color: #fff; }
+
+  /* Plan card */
+  .plan-card {
+    background: #fff;
+    border: 2px solid #16a34a;
+    border-radius: 14px;
+    padding: 16px;
+    font-size: 13px;
+    margin-top: 4px;
+  }
+  .plan-card h3 {
+    color: #16a34a;
+    font-size: 15px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .plan-section { margin: 8px 0; }
+  .plan-label {
+    font-weight: 700;
+    color: #1a3a5c;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .plan-value {
+    color: #374151;
+    margin-top: 3px;
+    padding: 6px 10px;
+    background: #f0fdf4;
+    border-radius: 6px;
+    font-style: italic;
+  }
+
+  /* Typing indicator */
+  .typing { display: flex; gap: 4px; align-items: center; padding: 14px 16px; }
+  .typing span {
+    width: 7px; height: 7px;
+    background: #94a3b8;
+    border-radius: 50%;
+    animation: bounce 1.2s infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce {
+    0%,60%,100% { transform: translateY(0); }
+    30% { transform: translateY(-7px); }
+  }
+
+  /* ── Input Area ── */
+  .input-area {
+    background: #fff;
+    border-top: 1px solid #e2e8f0;
+    padding: 14px 20px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    flex-shrink: 0;
+  }
+  .input-area textarea {
+    flex: 1;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-family: inherit;
+    resize: none;
+    outline: none;
+    line-height: 1.4;
+    max-height: 100px;
+    transition: border-color 0.2s;
+  }
+  .input-area textarea:focus { border-color: #2563a8; }
+  .send-btn {
+    background: linear-gradient(135deg,#2563a8,#1d4ed8);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 18px;
+    flex-shrink: 0;
+    transition: opacity 0.2s;
+  }
+  .send-btn:hover { opacity: 0.85; }
+  .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ── Footer note ── */
+  .footer-note {
+    text-align: center;
+    font-size: 11px;
+    color: #94a3b8;
+    padding: 6px 0 10px;
+    background: #fff;
+    flex-shrink: 0;
+  }
+  .footer-note strong { color: #2563a8; }
+
+  /* scroll */
+  .chat-area::-webkit-scrollbar { width: 5px; }
+  .chat-area::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-icon">🌿</div>
+    <div class="header-text">
+      <h1>Stay Strong Chatbot</h1>
+      <p>AIMhi Mental Health Support · Aboriginal & Torres Strait Islander Youth</p>
+    </div>
+    <div class="header-badge">🔒 Private · Offline</div>
+  </div>
+
+  <!-- Step progress -->
+  <div class="steps-bar" id="stepsBar">
+    <div class="step-pill active" id="step0">
+      <div class="step-num">1</div> Strengths
+    </div>
+    <div class="step-pill inactive" id="step1">
+      <div class="step-num">2</div> Worries
+    </div>
+    <div class="step-pill inactive" id="step2">
+      <div class="step-num">3</div> Goals
+    </div>
+    <div class="step-pill inactive" id="step3">
+      <div class="step-num">4</div> Actions
+    </div>
+    <div class="step-pill inactive" id="step4">
+      <div class="step-num">✓</div> Your Plan
+    </div>
+  </div>
+
+  <!-- Chat -->
+  <div class="chat-area" id="chatArea"></div>
+
+  <!-- Input -->
+  <div class="input-area">
+    <textarea id="userInput" rows="1" placeholder="Type your message here..." 
+      onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+    <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+  </div>
+  <div class="footer-note">
+    <strong>Your privacy matters.</strong> Nothing you share is saved or sent anywhere.
+    If you are in crisis call <strong>13YARN</strong> (13 92 76) · Lifeline <strong>13 11 14</strong>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════
+const state = {
+  step: 0,          // 0=strengths 1=worries 2=goals 3=actions 4=plan
+  waiting: false,
+  plan: { strengths: "", worries: "", goals: "", actions: "" },
+  turnInStep: 0,    // how many exchanges in current step
+};
+
+// ══════════════════════════════════════════════════════════
+// CRISIS KEYWORDS
+// ══════════════════════════════════════════════════════════
+const CRISIS_WORDS = [
+  "suicide","suicidal","kill myself","end my life","hurt myself",
+  "self harm","self-harm","not safe","want to die","want to disappear",
+  "no reason to live","give up on life","cutting myself","overdose"
+];
+
+function detectCrisis(text) {
+  const lower = text.toLowerCase();
+  return CRISIS_WORDS.some(w => lower.includes(w));
+}
+
+// ══════════════════════════════════════════════════════════
+// CONVERSATION FLOWS
+// ══════════════════════════════════════════════════════════
+const flows = {
+
+  // ── Step 0: Strengths ────────────────────────────────
+  0: {
+    prompts: [
+      { bot: "Yaama! Welcome to Stay Strong. I'm here to support you today. 🌿\n\nThis is a safe space — just you and me. Nothing you share leaves this chat.\n\nLet's start with something positive. What's going well in your life right now? It could be family, friends, culture, sport — anything that feels good.", chips: ["My family", "My culture", "My friends", "Sport or hobbies"] },
+      { bot: "That's really beautiful — thank you for sharing that. 💚\n\nThose connections matter so much. What is it about [X] that makes you feel strong?", chips: [] },
+      { bot: "You've got real strength there. Hold onto that — it matters.\n\nIs there anything else in your life that gives you energy or makes you feel good about yourself?", chips: ["My community", "My culture and identity", "Learning new things", "I feel ready to move on"] },
+    ],
+    next_trigger: 3
+  },
+
+  // ── Step 1: Worries ──────────────────────────────────
+  1: {
+    prompts: [
+      { bot: "Thanks for sharing those strengths with me. You've got a lot to be proud of. 🌟\n\nNow — and only if you feel comfortable — is there anything that's been weighing on you lately? Any worries or things that feel heavy?", chips: ["School or study", "Family stress", "Money or housing", "Feeling lonely", "Health concerns"] },
+      { bot: "I hear you, and I want you to know — it's okay to feel that way. You're not alone in this. 💙\n\nHow long has this been on your mind?", chips: ["Just recently", "A few weeks", "A few months", "A long time"] },
+      { bot: "That sounds really tough. It takes courage to name what's bothering you.\n\nIs there anyone in your life you've been able to talk to about this?", chips: ["Yes, someone close", "Not really", "I'd like to but it's hard", "That's why I'm here"] },
+    ],
+    next_trigger: 3
+  },
+
+  // ── Step 2: Goals ────────────────────────────────────
+  2: {
+    prompts: [
+      { bot: "You've been really open, and that takes strength. Now let's think about what you want. 🌅\n\nIf things were going better — what would that look like for you? What do you want in your life?", chips: ["Feel less stressed", "Connect more with family", "Do better at school/work", "Feel more confident"] },
+      { bot: "That's a really meaningful goal. I can hear how much it matters to you.\n\nIf we broke that down — what's the most important part of that goal to you right now?", chips: [] },
+      { bot: "Wonderful. That goal is yours — and it's worth working towards.\n\nIs there anything that might get in the way of reaching it?", chips: ["Not sure where to start", "Time or money", "People around me", "My own confidence"] },
+    ],
+    next_trigger: 3
+  },
+
+  // ── Step 3: Actions ─────────────────────────────────
+  3: {
+    prompts: [
+      { bot: "You've done something powerful today — you've named your strengths, your worries, and what you want. 💪\n\nNow let's talk about one small step. What's one thing — even tiny — you could do this week to move towards feeling better?", chips: ["Talk to someone I trust", "Do something for myself", "Reach out to family", "Contact a support service"] },
+      { bot: "That's perfect. Small steps lead to big changes. 🌿\n\nWhen do you think you could do that?", chips: ["Today", "Tomorrow", "This week", "When I feel ready"] },
+      { bot: "Brilliant. I'm proud of you for thinking this through.\n\nIs there anyone who could support you with that step?", chips: ["Yes, I have someone", "Maybe a family member", "A friend or elder", "I'll try on my own first"] },
+    ],
+    next_trigger: 3
+  }
+};
+
+// ══════════════════════════════════════════════════════════
+// RENDER HELPERS
+// ══════════════════════════════════════════════════════════
+function addBotMsg(html, isCrisis = false) {
+  const div = document.createElement("div");
+  div.className = "msg bot";
+  div.innerHTML = `
+    <div class="avatar">🌿</div>
+    <div class="bubble ${isCrisis ? 'crisis' : ''}">${html}</div>
+  `;
+  chatArea().appendChild(div);
+  scrollDown();
+}
+
+function addUserMsg(text) {
+  const div = document.createElement("div");
+  div.className = "msg user";
+  div.innerHTML = `
+    <div class="bubble">${esc(text)}</div>
+    <div class="avatar">😊</div>
+  `;
+  chatArea().appendChild(div);
+  scrollDown();
+}
+
+function addChips(chips) {
+  if (!chips || chips.length === 0) return;
+  const div = document.createElement("div");
+  div.className = "chips";
+  div.id = "chipRow";
+  chips.forEach(c => {
+    const btn = document.createElement("button");
+    btn.className = "chip";
+    btn.textContent = c;
+    btn.onclick = () => {
+      removeChips();
+      processUserInput(c);
+    };
+    div.appendChild(btn);
+  });
+  chatArea().appendChild(div);
+  scrollDown();
+}
+
+function addTyping() {
+  const div = document.createElement("div");
+  div.className = "msg bot";
+  div.id = "typingIndicator";
+  div.innerHTML = `
+    <div class="avatar">🌿</div>
+    <div class="bubble">
+      <div class="typing"><span></span><span></span><span></span></div>
+    </div>
+  `;
+  chatArea().appendChild(div);
+  scrollDown();
+}
+
+function removeTyping() {
+  const el = document.getElementById("typingIndicator");
+  if (el) el.remove();
+}
+
+function removeChips() {
+  const el = document.getElementById("chipRow");
+  if (el) el.remove();
+}
+
+function showCrisis() {
+  addBotMsg(`
+    <div class="crisis-title">🚨 You don't have to go through this alone</div>
+    <p style="margin-bottom:10px;font-size:13px;">What you shared sounds serious, and I want to make sure you get the right support right now.</p>
+    <div class="helpline">
+      <strong>13YARN — 13 92 76</strong>
+      24/7 support for Aboriginal & Torres Strait Islander peoples
+    </div>
+    <div class="helpline">
+      <strong>Lifeline — 13 11 14</strong>
+      Crisis support, any time of day or night
+    </div>
+    <div class="helpline">
+      <strong>Kids Helpline — 1800 55 1800</strong>
+      Free, confidential support for people under 25
+    </div>
+    <p style="margin-top:10px;font-size:13px;color:#6b7280;">Please reach out to one of these services — they are here for you. 💙</p>
+  `, true);
+}
+
+function showPlan() {
+  const { strengths, worries, goals, actions } = state.plan;
+  addBotMsg(`
+    <div class="plan-card">
+      <h3>🌿 Your Stay Strong Plan</h3>
+      <div class="plan-section">
+        <div class="plan-label">💚 Your Strengths</div>
+        <div class="plan-value">${esc(strengths) || "What you shared earlier"}</div>
+      </div>
+      <div class="plan-section">
+        <div class="plan-label">💙 Your Worries</div>
+        <div class="plan-value">${esc(worries) || "What you named today"}</div>
+      </div>
+      <div class="plan-section">
+        <div class="plan-label">⭐ Your Goal</div>
+        <div class="plan-value">${esc(goals) || "What you want to achieve"}</div>
+      </div>
+      <div class="plan-section">
+        <div class="plan-label">👣 Your Action Step</div>
+        <div class="plan-value">${esc(actions) || "The step you chose today"}</div>
+      </div>
+    </div>
+    <p style="margin-top:12px;font-size:13px;color:#374151;">
+      You did something really important today. 🌟 Remember — your strengths are real, your goals matter, and you don't have to face any of this alone.<br><br>
+      <strong>If you ever need immediate support:</strong> 13YARN (13 92 76) · Lifeline (13 11 14)
+    </p>
+  `);
+  updateStepBar(4);
+}
+
+// ══════════════════════════════════════════════════════════
+// CORE LOGIC
+// ══════════════════════════════════════════════════════════
+function getNextBotMsg() {
+  const step = state.step;
+  if (step > 3) return null;
+  const flow = flows[step];
+  const turn = state.turnInStep;
+  const idx = Math.min(turn, flow.prompts.length - 1);
+  return flow.prompts[idx];
+}
+
+function shouldAdvanceStep() {
+  return state.turnInStep >= flows[state.step].next_trigger;
+}
+
+function savePlanData(text) {
+  switch(state.step) {
+    case 0: state.plan.strengths  = text; break;
+    case 1: state.plan.worries    = text; break;
+    case 2: state.plan.goals      = text; break;
+    case 3: state.plan.actions    = text; break;
+  }
+}
+
+function processUserInput(text) {
+  if (state.waiting) return;
+  if (!text.trim()) return;
+
+  addUserMsg(text);
+  savePlanData(text);
+
+  // Crisis check
+  if (detectCrisis(text)) {
+    state.waiting = true;
+    setTimeout(() => {
+      showCrisis();
+      state.waiting = false;
+    }, 600);
+    return;
+  }
+
+  state.turnInStep++;
+  state.waiting = true;
+
+  const delay = 700 + Math.random() * 600;
+
+  setTimeout(() => {
+    addTyping();
+    setTimeout(() => {
+      removeTyping();
+
+      if (shouldAdvanceStep()) {
+        // Move to next step
+        state.step++;
+        state.turnInStep = 0;
+        updateStepBar(state.step);
+
+        if (state.step > 3) {
+          // Show plan
+          showPlan();
+        } else {
+          const msg = getNextBotMsg();
+          const formatted = formatBotText(msg.bot);
+          addBotMsg(formatted);
+          addChips(msg.chips);
+        }
+      } else {
+        const msg = getNextBotMsg();
+        // Replace [X] placeholder with user's last word
+        const words = text.split(" ");
+        const lastNoun = words.slice(-2).join(" ");
+        const formatted = formatBotText(msg.bot.replace("[X]", lastNoun));
+        addBotMsg(formatted);
+        addChips(msg.chips);
+      }
+
+      state.waiting = false;
+    }, delay);
+  }, 300);
+}
+
+function formatBotText(text) {
+  return text
+    .replace(/\n/g, "<br>")
+    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+}
+
+function updateStepBar(activeStep) {
+  const labels = ["step0","step1","step2","step3","step4"];
+  labels.forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (i < activeStep)     { el.className = "step-pill done"; }
+    else if (i === activeStep) { el.className = "step-pill active"; }
+    else                    { el.className = "step-pill inactive"; }
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+// SEND + INPUT
+// ══════════════════════════════════════════════════════════
+function sendMessage() {
+  const inp = document.getElementById("userInput");
+  const text = inp.value.trim();
+  if (!text || state.waiting) return;
+  inp.value = "";
+  inp.style.height = "auto";
+  removeChips();
+  processUserInput(text);
+}
+
+function handleKey(e) {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function autoResize(el) {
+  el.style.height = "auto";
+  el.style.height = Math.min(el.scrollHeight, 100) + "px";
+}
+
+// ── Util ──
+function chatArea() { return document.getElementById("chatArea"); }
+function scrollDown() {
+  const el = chatArea();
+  el.scrollTop = el.scrollHeight;
+}
+function esc(t) {
+  return String(t)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+// ══════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════
+window.onload = () => {
+  setTimeout(() => {
+    addTyping();
+    setTimeout(() => {
+      removeTyping();
+      const first = flows[0].prompts[0];
+      addBotMsg(formatBotText(first.bot));
+      addChips(first.chips);
+    }, 1200);
+  }, 400);
+};
+</script>
+</body>
+</html>
